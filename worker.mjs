@@ -14,7 +14,7 @@ export default {
       const asset = await env.ASSETS.fetch(homepage);
       if (asset.ok || asset.status === 304) return asset;
     }
-    if (url.pathname !== '/media/building-maintenance.mp4') {
+    if (url.pathname !== '/media/building-maintenance.mp4' && url.pathname !== '/media/project-tour.mp4') {
       return openNextWorker.fetch(request, env, ctx);
     }
     if (url.protocol === 'http:' || url.hostname === 'www.promanagebuilders.com' ||
