@@ -1554,3 +1554,7 @@ export const PORTFOLIO_PROJECTS: ProjectMedia[] = [
     ]
   }
 ];
+
+export const FEATURED_PROJECTS = ['ikhasas-group-hq', 'd-cosmos-damansara-perdana', 'serene-mont-kiara']
+  .map(id => PORTFOLIO_PROJECTS.find(project => project.id === id))
+  .filter((project): project is ProjectMedia => Boolean(project));

@@ -172,6 +172,26 @@ section[id] { scroll-margin-top:110px; }
 .contact-grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:70px; }.contact-info h2 { margin-bottom:25px; }.contact-info .section-copy { margin-bottom:30px; }.contact-item { display:flex; gap:18px; padding:22px 0; border-top:1px solid var(--line); }.contact-item>svg { color:var(--gold); margin-top:5px; }.contact-item p { color:var(--muted); font-size:16px; }.contact-item a { display:block; font-size:19px; overflow-wrap:anywhere; }.contact-item a:hover { color:var(--gold); }.contact-item .address-link { color:var(--gold); margin-top:10px; font-size:17px; }
 .enquiry-form { padding:32px; background:#1c302580; border:1px solid var(--line); border-radius:6px; }.enquiry-form h2 { font-size:30px; margin-bottom:15px; }.enquiry-form>p { color:var(--muted); font-size:18px; margin-bottom:28px; }.form-field { margin-bottom:22px; }.form-field label { display:block; font-weight:600; margin-bottom:8px; }.form-field label span { color:var(--gold); }.form-field input,.form-field select,.form-field textarea { width:100%; min-height:54px; padding:12px 14px; background:#122219; border:1px solid #8d9d8d70; border-radius:4px; color:var(--ink); font-size:18px; }.form-field textarea { min-height:150px; resize:vertical; }.form-field input::placeholder,.form-field textarea::placeholder { color:#aeb9b0; opacity:1; }.form-note { font-size:16px; color:var(--muted); margin-top:16px; }.draft-ready { padding:18px; margin-top:20px; border:1px solid var(--gold); }.draft-ready p { margin-bottom:12px; }
 .reveal { transition:opacity .65s ease,transform .65s ease; }.reveal-pending { opacity:0; transform:translateY(18px); }
+
+.home-content > .services-section,
+.home-content > .showcase-section,
+.home-content > .portfolio-section {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--home-section-height);
+}
+.home-content > .services-section { --home-section-height: 1160px; }
+.home-content > .showcase-section { --home-section-height: 610px; }
+.home-content > .portfolio-section { --home-section-height: 455px; }
+@media (min-width: 701px) and (max-width: 950px) {
+  .home-content > .services-section { --home-section-height: 1900px; }
+  .home-content > .showcase-section { --home-section-height: 600px; }
+  .home-content > .portfolio-section { --home-section-height: 340px; }
+}
+@media (max-width: 700px) {
+  .home-content > .services-section { --home-section-height: 2025px; }
+  .home-content > .showcase-section { --home-section-height: 1100px; }
+  .home-content > .portfolio-section { --home-section-height: 1360px; }
+}
 @keyframes render-in { from { opacity:.4; } to { opacity:1; } }
 @media(max-width:1050px) { .desktop-nav,.header-enquiry { display:none; }.menu-toggle { display:flex; } }
 @media(min-width:1500px) { .hero-inner { min-height:650px; } }
