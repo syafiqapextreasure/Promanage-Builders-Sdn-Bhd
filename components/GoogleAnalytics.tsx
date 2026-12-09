@@ -34,6 +34,7 @@ export default function GoogleAnalytics() {
         allow_ad_personalization_signals: false
       });
     `}</Script>
-    <Script id="promanage-ga4-library" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
+    {/* The inline setup queues events while the library waits for browser idle time. */}
+    <Script id="promanage-ga4-library" src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="lazyOnload" />
   </>;
 }
