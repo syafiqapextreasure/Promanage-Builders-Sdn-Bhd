@@ -15,9 +15,21 @@ if (!stylesheets.length) throw new Error('Could not locate the homepage styleshe
 let homepage = html;
 for (const [tag, href] of stylesheets) {
   const css = await readFile(resolve(assetRoot, '.' + href), 'utf8');
-  // React uses data-href to identify the stylesheet during hydration and navigation.
-  const inlineStyle = '<style data-precedence="next" data-href="' + href + '">' +
+  const inlineStyle = '<style data-homepage-css>' +
     css.replace(/<\/style/gi, '<\\/style') + '</style>';
   homepage = homepage.replace(tag, () => inlineStyle);
+}
+// Serve the same prerendered markup with native document navigation and small,
+// homepage-specific controls. The Next.js worker still handles app navigation.
+homepage = homepage
+  .replace(/<link\b[^>]*as="script"[^>]*href="\/_next\/static\/chunks\/[^>]*>/g, '')
+  .replace(/<script\b[^>]*src="\/_next\/static\/chunks\/[^>]*><\/script>/g, '')
+  .replace(/<script>(?:\(self\.__next_f\s*=|self\.__next_f\.push)[\s\S]*?<\/script>/g, '')
+  .replace(/(<video\b[^>]*\bloading="lazy"[^>]*?)\bposter="([^"]+)"/g, '$1data-poster="$2"')
+  .replace('<head>', `<head><link rel="preload" as="image" imagesrcset="/images/hero/living-room-sharp-portrait-425.avif 425w, /images/hero/living-room-sharp-portrait.avif 658w" imagesizes="100vw" type="image/avif" media="(max-width: 530px)" fetchpriority="high"/>`)
+  .replace('</body>', `<script type="module" src="/homepage-controls.js"></script></body>`);
+
+if (homepage.includes('self.__next_f') || !homepage.includes('id="featured-project-data"') || !homepage.includes('id="mobile-navigation"')) {
+  throw new Error('Unexpected homepage markup. Check the progressive enhancement hooks.');
 }
 await writeFile(resolve(assetRoot, '.' + homepageAssetPath), homepage);

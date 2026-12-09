@@ -10,7 +10,7 @@
     "clean": "next clean",
     "build:cloudflare": "opennextjs-cloudflare build && node scripts/stage-homepage.mjs",
     "deploy:cloudflare": "opennextjs-cloudflare deploy",
-    "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
+    "preview:cloudflare": "npm run build:cloudflare && opennextjs-cloudflare preview"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
