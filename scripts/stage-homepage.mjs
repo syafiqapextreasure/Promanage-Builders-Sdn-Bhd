@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import postcss from 'postcss';
-import { homepageAssetPath, mobileHomepageAssetPath } from '../lib/homepage-asset.mjs';
 
 const assetRoot = resolve('.open-next/assets');
 const manifest = JSON.parse(await readFile('.next/prerender-manifest.json', 'utf8'));
@@ -10,9 +10,8 @@ if (manifest.routes['/']?.initialRevalidateSeconds !== false) {
 }
 
 const html = await readFile('.next/server/app/index.html', 'utf8');
-const [logo, portrait, controls] = await Promise.all([
+const [logo, controls] = await Promise.all([
   readFile(resolve(assetRoot, 'images/promanage-logo-emblem-small.webp')),
-  readFile(resolve(assetRoot, 'images/hero/living-room-sharp-portrait.avif')),
   readFile(resolve(assetRoot, 'homepage-controls.js'), 'utf8'),
 ]);
 const stylesheets = [...html.matchAll(/<link rel="stylesheet" href="(\/_next\/static\/css\/[\w.-]+\.css)" data-precedence="next"\/>/g)];
@@ -28,6 +27,9 @@ homepage = homepage
   .replace(/(<video\b[^>]*\bloading="lazy"[^>]*?)\bposter="([^"]+)"/g, '$1data-poster="$2"')
   .replace(/<link rel="preload" href="\/images\/promanage-logo-emblem\.webp" as="image"\/>/, '')
   .replaceAll('src="/images/promanage-logo-emblem.webp"', `src="data:image/webp;base64,${logo.toString('base64')}"`)
+  .replace(/(<img class="hero-image")/, '$1 decoding="async"')
+  .replaceAll('/images/hero/living-room-sharp-portrait.avif 658w', '/images/hero/living-room-sharp-portrait-light.avif 658w')
+  .replace('<head>', `<head><link rel="preload" as="image" imagesrcset="/images/hero/living-room-sharp-portrait-425.avif 425w, /images/hero/living-room-sharp-portrait-light.avif 658w" imagesizes="100vw" type="image/avif" media="(max-width: 530px)" fetchpriority="high"/>`)
   .replace('<div class="site-shell">', '<div class="site-shell homepage-document">')
   .replace('</body>', () => `<script type="module" data-homepage-controls>${controls.replace(/<\/script/gi, '<\\/script')}</script></body>`);
 
@@ -49,15 +51,10 @@ for (const [tag, href] of stylesheets) {
   homepage = homepage.replace(tag, () => inlineStyle);
 }
 
-const portraitSource = /(<source media="\(max-width: 530px\)" type="image\/avif") [^>]*>/;
-const mobileHomepage = homepage.replace(portraitSource, `$1 srcSet="data:image/avif;base64,${portrait.toString('base64')}"/>`);
-const defaultHomepage = homepage
-  .replace(/(<img class="hero-image")/, '$1 decoding="async"')
-  .replace('<head>', `<head><link rel="preload" as="image" imagesrcset="/images/hero/living-room-sharp-portrait-425.avif 425w, /images/hero/living-room-sharp-portrait.avif 658w" imagesizes="100vw" type="image/avif" media="(max-width: 530px)" fetchpriority="high"/>`);
-if (homepage.includes('self.__next_f') || !homepage.includes('id="featured-project-data"') || !homepage.includes('id="mobile-navigation"') || mobileHomepage === homepage) {
+if (homepage.includes('self.__next_f') || !homepage.includes('id="featured-project-data"') || !homepage.includes('id="mobile-navigation"') ||
+    homepage.split('/images/hero/living-room-sharp-portrait-light.avif').length !== 3) {
   throw new Error('Unexpected homepage markup. Check the progressive enhancement hooks.');
 }
-await Promise.all([
-  writeFile(resolve(assetRoot, '.' + homepageAssetPath), defaultHomepage),
-  writeFile(resolve(assetRoot, '.' + mobileHomepageAssetPath), mobileHomepage),
-]);
+const etag = 'W/"' + createHash('sha256').update(homepage).digest('hex').slice(0, 32) + '"';
+await writeFile(resolve('.open-next/homepage-document.mjs'),
+  `export const html = ${JSON.stringify(homepage)};\nexport const etag = ${JSON.stringify(etag)};\n`);

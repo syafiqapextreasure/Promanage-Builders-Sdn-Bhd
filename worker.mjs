@@ -1,22 +1,20 @@
 import openNextWorker from './.open-next/worker.js';
 import { serveVideo } from './lib/serve-video.mjs';
-import { homepageAssetRequest, homepageAssetPath, mobileHomepageAssetPath } from './lib/homepage-asset.mjs';
+import { isHomepageDocumentRequest } from './lib/homepage-asset.mjs';
+import { html as homepage, etag as homepageETag } from './.open-next/homepage-document.mjs';
 export * from './.open-next/worker.js';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === homepageAssetPath || url.pathname === mobileHomepageAssetPath) {
-      return new Response('Not found', { status: 404 });
-    }
-    const homepage = homepageAssetRequest(request, url);
-    if (homepage) {
-      const asset = await env.ASSETS.fetch(homepage);
-      if (asset.ok || asset.status === 304) {
-        const response = new Response(asset.body, asset);
-        response.headers.append('Vary', 'Sec-CH-UA-Mobile');
-        return response;
+    if (isHomepageDocumentRequest(request, url)) {
+      const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate', etag: homepageETag,
+        vary: 'Accept, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url' };
+      const validators = request.headers.get('if-none-match')?.split(',').map(value => value.trim().replace(/^W\//, ''));
+      if (validators?.some(value => value === '*' || value === homepageETag.slice(2))) {
+        return new Response(null, { status: 304, headers });
       }
+      return new Response(request.method === 'HEAD' ? null : homepage, { headers });
     }
     if (url.pathname !== '/media/building-maintenance.mp4' && url.pathname !== '/media/project-tour.mp4') {
       return openNextWorker.fetch(request, env, ctx);
