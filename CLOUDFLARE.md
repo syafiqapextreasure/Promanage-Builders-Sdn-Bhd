@@ -10,7 +10,7 @@ This Next.js app uses the OpenNext Cloudflare adapter. The Worker name and WORKE
 
 Install dependencies using `npm ci`. Commit package-lock.json when dependencies change.
 
-The tested framework/toolchain is Next.js 16.4.3, OpenNext Cloudflare 1.20.14,
+The tested framework/toolchain is Next.js 16.4.6, OpenNext Cloudflare 1.20.14,
 and Wrangler 4.155.0. The lockfile is generated and validated with npm 10.9.2.
 The build/dev scripts explicitly use Webpack to retain the existing Webpack
 configuration. TypeScript build checks remain enabled. The legacy `eslint`

@@ -5,6 +5,10 @@ import { ArrowRight, ChevronLeft, ChevronRight, Search, X, MessageCircle } from 
 import { PORTFOLIO_PROJECTS, ProjectMedia, ProjectCategory } from '@/data/portfolio-data';
 import { getWhatsAppUrl } from '@/lib/whatsapp';
 
+const FEATURED_PROJECTS = ['ikhasas-group-hq', 'd-cosmos-damansara-perdana', 'serene-mont-kiara']
+  .map(id => PORTFOLIO_PROJECTS.find(project => project.id === id))
+  .filter((project): project is ProjectMedia => Boolean(project));
+
 function ProjectCard({ project, featured, onOpen }: { project: ProjectMedia; featured: boolean; onOpen: (project: ProjectMedia, index: number) => void }) {
   const [index, setIndex] = useState(0);
   const start = useRef<number | null>(null);
@@ -28,6 +32,6 @@ export default function ProjectGallery({ featured=false }: { featured?:boolean }
   const [query,setQuery]=useState('');
   const [active,setActive]=useState<{project:ProjectMedia;index:number}|null>(null);
   const categories:(ProjectCategory|'All')[]=['All','Residential','Commercial','Renovation','Construction','Design Concepts'];
-  const filtered=featured?PORTFOLIO_PROJECTS.slice(0,3):PORTFOLIO_PROJECTS.filter(project=>(category==='All'||project.category===category)&&`${project.title} ${project.location} ${project.description}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const filtered=featured?FEATURED_PROJECTS:PORTFOLIO_PROJECTS.filter(project=>(category==='All'||project.category===category)&&`${project.title} ${project.location} ${project.description}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <div>{!featured&&<><div className="project-filters" aria-label="Filter projects by category">{categories.map(item=><button type="button" key={item} onClick={()=>setCategory(item)} aria-pressed={category===item}>{item} ({item==='All'?PORTFOLIO_PROJECTS.length:PORTFOLIO_PROJECTS.filter(p=>p.category===item).length})</button>)}</div><label className="project-search"><Search size={22} aria-hidden="true" /><span className="sr-only">Search projects or locations</span><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search project or location" /></label><p className="project-results" aria-live="polite">{filtered.length} {filtered.length===1?'project':'projects'}</p></>}<div className={`project-grid ${featured?'featured-grid':''}`}>{filtered.map(project=><ProjectCard key={project.id} project={project} featured={featured} onOpen={(project,index)=>setActive({project,index})} />)}</div>{filtered.length===0&&<p className="empty-state">No projects match your search. Try another name or location.</p>}{active&&<ProjectLightbox project={active.project} initialIndex={active.index} onClose={()=>setActive(null)} />}</div>;
 }
