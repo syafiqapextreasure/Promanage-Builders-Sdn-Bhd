@@ -8,7 +8,7 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg';
 }
 export const LogoEmblem: React.FC<{ className?: string; size?: number }> = ({ className = '', size = 48 }) => (
-  <img src="/images/promanage-logo-original.png" width={size} height={size} alt="" className={`brand-emblem ${className}`} />
+  <img src="/images/promanage-logo-emblem.webp" width={size} height={size} alt="" className={`brand-emblem ${className}`} />
 );
 export const Logo: React.FC<LogoProps> = ({ variant = 'dark', showRegistration = true, showTagline = true, secondaryName, className = '', size = 'md' }) => (
   <div className={`brand brand-${variant} brand-${size} ${className}`}>
