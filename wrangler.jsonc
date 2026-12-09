@@ -9,7 +9,8 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
-    "run_worker_first": ["/media/building-maintenance.mp4"]
+    "html_handling": "none",
+    "run_worker_first": ["/__promanage_home.html", "/media/building-maintenance.mp4"]
   },
   "services": [
     {

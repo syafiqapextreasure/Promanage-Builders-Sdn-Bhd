@@ -1,10 +1,19 @@
 import openNextWorker from './.open-next/worker.js';
 import { serveVideo } from './lib/serve-video.mjs';
+import { homepageAssetRequest, homepageAssetPath } from './lib/homepage-asset.mjs';
 export * from './.open-next/worker.js';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === homepageAssetPath) {
+      return new Response('Not found', { status: 404 });
+    }
+    const homepage = homepageAssetRequest(request, url);
+    if (homepage) {
+      const asset = await env.ASSETS.fetch(homepage);
+      if (asset.ok || asset.status === 304) return asset;
+    }
     if (url.pathname !== '/media/building-maintenance.mp4') {
       return openNextWorker.fetch(request, env, ctx);
     }
