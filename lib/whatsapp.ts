@@ -10,7 +10,7 @@ export const PROMANAGE_CONTACT = {
   addressLocality: 'Seri Kembangan',
   addressRegion: 'Selangor',
   postalCode: '43300',
-  googleMapsUrl: 'https://maps.google.com/?q=No.+38,+Jalan+SE03,+Sunway+Eastwood,+Equine+Park,+43300+Seri+Kembangan,+Selangor'
+  googleMapsUrl: 'https://www.google.com/maps?cid=15709894541428119791'
 };
 
 export function getWhatsAppUrl(customMessage?: string): string {
