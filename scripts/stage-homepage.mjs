@@ -9,6 +9,7 @@ if (manifest.routes['/']?.initialRevalidateSeconds !== false) {
 }
 
 const html = await readFile('.next/server/app/index.html', 'utf8');
+const logo = await readFile(resolve(assetRoot, 'images/promanage-logo-emblem-small.webp'));
 const stylesheets = [...html.matchAll(/<link rel="stylesheet" href="(\/_next\/static\/css\/[\w.-]+\.css)" data-precedence="next"\/>/g)];
 if (!stylesheets.length) throw new Error('Could not locate the homepage stylesheets.');
 
@@ -26,7 +27,11 @@ homepage = homepage
   .replace(/<script\b[^>]*src="\/_next\/static\/chunks\/[^>]*><\/script>/g, '')
   .replace(/<script>(?:\(self\.__next_f\s*=|self\.__next_f\.push)[\s\S]*?<\/script>/g, '')
   .replace(/(<video\b[^>]*\bloading="lazy"[^>]*?)\bposter="([^"]+)"/g, '$1data-poster="$2"')
+  .replace(/<link rel="preload" href="\/images\/promanage-logo-emblem\.webp" as="image"\/>/, '')
+  .replaceAll('src="/images/promanage-logo-emblem.webp"', `src="data:image/webp;base64,${logo.toString('base64')}"`)
+  .replace(/(<img class="hero-image")/, '$1 decoding="async"')
   .replace('<head>', `<head><link rel="preload" as="image" imagesrcset="/images/hero/living-room-sharp-portrait-425.avif 425w, /images/hero/living-room-sharp-portrait.avif 658w" imagesizes="100vw" type="image/avif" media="(max-width: 530px)" fetchpriority="high"/>`)
+  .replace('<div class="site-shell">', '<div class="site-shell homepage-document">')
   .replace('</body>', `<script type="module" src="/homepage-controls.js"></script></body>`);
 
 if (homepage.includes('self.__next_f') || !homepage.includes('id="featured-project-data"') || !homepage.includes('id="mobile-navigation"')) {
