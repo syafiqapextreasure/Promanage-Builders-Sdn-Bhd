@@ -24,7 +24,6 @@ homepage = homepage
   .replace(/<link\b[^>]*as="script"[^>]*href="\/_next\/static\/chunks\/[^>]*>/g, '')
   .replace(/<script\b[^>]*src="\/_next\/static\/chunks\/[^>]*><\/script>/g, '')
   .replace(/<script>(?:\(self\.__next_f\s*=|self\.__next_f\.push)[\s\S]*?<\/script>/g, '')
-  .replace(/(<video\b[^>]*\bloading="lazy"[^>]*?)\bposter="([^"]+)"/g, '$1data-poster="$2"')
   .replace(/<link rel="preload" href="\/images\/promanage-logo-emblem\.webp" as="image"\/>/, '')
   .replaceAll('src="/images/promanage-logo-emblem.webp"', `src="data:image/webp;base64,${logo.toString('base64')}"`)
   .replace(/(<img class="hero-image")/, '$1 decoding="async"')

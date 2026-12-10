@@ -23,10 +23,10 @@ function setupMenu() {
   });
 }
 
-function setupVideo(frame, posters) {
+function setupVideo(frame) {
   const video = $(frame, 'video');
   const cover = $(frame, '.video-cover');
-  if (video.dataset.poster && posters) posters.observe(video);
+  const preview = $(frame, '.video-preview');
   const showError = () => {
     if ($(frame, '.video-error')) return;
     const message = document.createElement('p');
@@ -45,6 +45,7 @@ function setupVideo(frame, posters) {
     cover.hidden = true;
     $(frame, '.video-error')?.remove();
   });
+  video.addEventListener('playing', () => { if (preview) preview.hidden = true; }, { once: true });
   cover.addEventListener('click', () => { video.play().catch(showError); });
 }
 
@@ -219,14 +220,7 @@ function setupAnalytics(measurementId) {
 }
 
 setupMenu();
-const posters = new IntersectionObserver((entries, observer) => {
-  for (const { target, isIntersecting } of entries) {
-    if (!isIntersecting) continue;
-    target.poster = target.dataset.poster;
-    observer.unobserve(target);
-  }
-}, { rootMargin: '500px 0px' });
-all(document, '.video-frame').forEach(frame => setupVideo(frame, posters));
+all(document, '.video-frame').forEach(setupVideo);
 setupRenderGallery($(document, '.render-gallery'));
 const data = $(document, '#featured-project-data');
 const projects = JSON.parse(data.textContent);
